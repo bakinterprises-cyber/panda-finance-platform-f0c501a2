@@ -1,4 +1,5 @@
-import { useState, createContext, useContext } from "react";
+import { useState, createContext, useContext, lazy, Suspense } from "react";
+import { findScreen } from "@/lib/panda-screens";
 
 // ============================================================
 // 🧱 BRICK 18 — FULL MARKETPLACE ASSEMBLY (PRODUCTION VERSION)
@@ -33,34 +34,35 @@ import { useState, createContext, useContext } from "react";
 //
 // ⚠️ Every brick file exports `export default function App(...)`.
 // Default exports can be renamed freely on import — that's what
-// happens below (e.g. `import Homepage from ".../Brick1-Homepage"`).
-// No changes are required inside the original 24 brick files.
-// ============================================================
-
-// 🔌 REAL IMPORTS — adjust paths to match your actual folder
-import Homepage              from "./PandaMarketplace-Brick1-Homepage";
-import LiveSocialFeed        from "./PandaMarketplace-Brick2-LiveSocial";
-import SellerLiveBroadcaster from "./PandaMarketplace-Brick2B-SellerLiveBroadcaster";
-import ProductDetails        from "./PandaMarketplace-Brick3-ProductDetails";
-import SellerProfile         from "./PandaMarketplace-Brick4-SellerProfile";
-import SellerProfileEditor   from "./PandaMarketplace-Brick4B-SellerProfileEditor";
-import SellerCommandCenter   from "./PandaMarketplace-Brick5-SellerCommandCenter";
-import MarketplaceChat       from "./PandaMarketplace-Brick6-Chat";
-import BusinessVerification  from "./PandaMarketplace-Brick7-BusinessVerification";
-import LogisticsTracking     from "./PandaMarketplace-Brick8-Logistics";
-import SellerOrderManagement from "./PandaMarketplace-Brick8B-SellerOrderManagement";
-import RestaurantOrdering    from "./PandaMarketplace-Brick9-Restaurant";
-import RestaurantOwner       from "./PandaMarketplace-Brick9B-RestaurantOwner";
-import HotelReservations     from "./PandaMarketplace-Brick10-Hotels";
-import HotelOwner            from "./PandaMarketplace-Brick10B-HotelOwner";
-import B2BProcurement        from "./PandaMarketplace-Brick11-B2B";
-import B2BSupplier           from "./PandaMarketplace-Brick11B-B2BSupplier";
-import AISellerDashboard     from "./PandaMarketplace-Brick12-AISellerDashboard";
-import TrustScoreSystem      from "./PandaMarketplace-Brick13-TrustScoreSystem";
-import EscrowSystem          from "./PandaMarketplace-Brick14-EscrowSystem";
-import SocialCommerce        from "./PandaMarketplace-Brick15-SocialCommerce";
-import WalletIntegration     from "./PandaMarketplace-Brick16-WalletIntegration";
-import MarketplaceHome       from "./PandaMarketplace-Brick17-MarketplaceHome";
+// happens below (e.g. `// Screens load only through the shared client-only registry.
+const brick = (slug) => lazy(() => {
+  const screen = findScreen(slug);
+  if (!screen) throw new Error(`Missing marketplace screen: ${slug}`);
+  return screen.load();
+});
+const Homepage = brick("PandaMarketplace-Brick1-Homepage");
+const LiveSocialFeed = brick("PandaMarketplace-Brick2-LiveSocial");
+const SellerLiveBroadcaster = brick("PandaMarketplace-Brick2B-SellerLiveBroadcaster");
+const ProductDetails = brick("PandaMarketplace-Brick3-ProductDetails");
+const SellerProfile = brick("PandaMarketplace-Brick4-SellerProfile");
+const SellerProfileEditor = brick("PandaMarketplace-Brick4B-SellerProfileEditor");
+const SellerCommandCenter = brick("PandaMarketplace-Brick5-SellerCommandCenter");
+const MarketplaceChat = brick("PandaMarketplace-Brick6-Chat");
+const BusinessVerification = brick("PandaMarketplace-Brick7-BusinessVerification");
+const LogisticsTracking = brick("PandaMarketplace-Brick8-Logistics");
+const SellerOrderManagement = brick("PandaMarketplace-Brick8B-SellerOrderManagement");
+const RestaurantOrdering = brick("PandaMarketplace-Brick9-Restaurant");
+const RestaurantOwner = brick("PandaMarketplace-Brick9B-RestaurantOwner");
+const HotelReservations = brick("PandaMarketplace-Brick10-Hotels");
+const HotelOwner = brick("PandaMarketplace-Brick10B-HotelOwner");
+const B2BProcurement = brick("PandaMarketplace-Brick11-B2B");
+const B2BSupplier = brick("PandaMarketplace-Brick11B-B2BSupplier");
+const AISellerDashboard = brick("PandaMarketplace-Brick12-AISellerDashboard");
+const TrustScoreSystem = brick("PandaMarketplace-Brick13-TrustScoreSystem");
+const EscrowSystem = brick("PandaMarketplace-Brick14-EscrowSystem");
+const SocialCommerce = brick("PandaMarketplace-Brick15-SocialCommerce");
+const WalletIntegration = brick("PandaMarketplace-Brick16-WalletIntegration");
+const MarketplaceHome = brick("PandaMarketplace-Brick17-MarketplaceHome");
 
 // ─── Design Tokens ────────────────────────────────────────────
 const T = {
@@ -182,9 +184,11 @@ const MOCK_NOTIFICATIONS = [
 // ============================================================
 // 🧱 MAIN ASSEMBLY — PandaMarketplace
 // ============================================================
-export default function PandaMarketplace() {
+export default function PandaMarketplace({ onOpenCatalog = () => {}, onOpenSeller = () => {} }) {
+  const [mode, setMode] = useState("buyer");
+  const [notice, setNotice] = useState("");
   const [screen,        setScreen]        = useState({ to:"home", params:{} });
-  const [screenHistory, setScreenHistory] = useState(["home"]);
+  const [screenHistory, setScreenHistory] = useState([{ to:"home", params:{} }]);
   const [activeTab,     setActiveTab]     = useState("home");
   const [user]                             = useState(MOCK_USER);
   const [wallet,        setWallet]        = useState(MOCK_WALLET);
@@ -196,8 +200,17 @@ export default function PandaMarketplace() {
   const [activeChatId,  setActiveChatId]  = useState(null);
 
   // 🧭 NAVIGATE — central navigation function, passed to every brick
-  const navigate = (to, params = {}) => {
-    setScreenHistory(h => [...h, to]);
+  const destinations = ["home", "market-home", "product", "seller", "live", "chat", "track", "restaurant", "hotel", "b2b", "social", "escrow", "trust", "wallet", "command", "ai-dashboard", "orders", "verify", "profile-edit", "live-stream", "rest-owner", "hotel-owner", "b2b-supplier"];
+  const navigate = (target, params = {}) => {
+    const aliases = { profile:"command", supplier:"b2b-supplier", "ai-coach":"ai-dashboard", search:"market-home" };
+    const categoryViews = { restaurant:"restaurant", restaurants:"restaurant", food:"restaurant", hotel:"hotel", hotels:"hotel", b2b:"b2b", wholesale:"b2b" };
+    const to = aliases[target] || (target === "market-home" && categoryViews[params.category]) || target;
+    if (!destinations.includes(to)) {
+      setNotice("This service is not connected yet. No payment, call, or financial action has occurred.");
+      return;
+    }
+    setNotice("");
+    setScreenHistory(h => [...h, { to, params }]);
     setScreen({ to, params });
     if (params.product)  setActiveProduct(params.product);
     if (params.sellerId) setActiveSeller(params.sellerId);
@@ -215,9 +228,11 @@ export default function PandaMarketplace() {
   };
 
   const goBack = () => {
-    const prev = screenHistory[screenHistory.length - 2] || "home";
+    const prev = screenHistory[screenHistory.length - 2] || { to:"home", params:{} };
     setScreenHistory(h => h.slice(0, -1));
-    setScreen({ to: prev, params:{} });
+    setScreen(prev);
+    if (prev.params.product) setActiveProduct(prev.params.product);
+    if (prev.params.sellerId) setActiveSeller(prev.params.sellerId);
   };
 
   const handleTabChange = (tab) => {
@@ -239,6 +254,25 @@ export default function PandaMarketplace() {
   return (
     <MarketplaceContext.Provider value={ctxValue}>
       <div style={{ maxWidth:430, margin:"0 auto" }}>
+        <section aria-label="Marketplace connection controls" style={{ padding:12, background:T.white, color:T.navy, borderBottom:`1px solid ${T.border}` }}>
+          <strong>PandaMarket · Connected design preview</strong>
+          <p style={{ fontSize:12, margin:"6px 0" }}>Original screens use demonstration data. Payments, bookings, calls and forecasts are not live.</p>
+          <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+            <button onClick={onOpenCatalog}>Published market</button>
+            <button onClick={onOpenSeller}>My real stores & listings</button>
+          </div>
+          <label style={{ display:"block", marginTop:8 }}>Operating mode <select aria-label="Operating mode" value={mode} onChange={e => {
+            setMode(e.target.value);
+            navigate({ buyer:"home", seller:"command", restaurant:"rest-owner", hotel:"hotel-owner", wholesale:"b2b-supplier" }[e.target.value]);
+          }}>
+            <option value="buyer">Buyer</option><option value="seller">Shop owner / Cloud Duka</option><option value="restaurant">Restaurant operator</option><option value="hotel">Hotel / lodge operator</option><option value="wholesale">Wholesale supplier</option>
+          </select></label>
+          <label style={{ display:"block", marginTop:8 }}>Explore marketplace <select aria-label="Explore marketplace" value={destinations.includes(to) ? to : "home"} onChange={e => navigate(e.target.value)}>
+            {[["home","Nearby discovery"],["market-home","Marketplace portal"],["live","Live commerce"],["product","Product details"],["seller","Seller storefront"],["profile-edit","Store profile editor"],["command","Seller command center & inventory"],["chat","Chat & negotiation"],["verify","Business verification"],["track","Delivery tracking"],["orders","Seller orders"],["restaurant","Restaurants & food"],["rest-owner","Restaurant kitchen"],["hotel","Hotels & lodges"],["hotel-owner","Hotel management"],["b2b","B2B procurement"],["b2b-supplier","Wholesale supplier console"],["ai-dashboard","AI seller intelligence"],["trust","Trust score"],["escrow","PandaBill escrow preview"],["social","Social commerce"],["wallet","Payment integration preview"],["live-stream","Seller broadcaster"]].map(([value,label]) => <option key={value} value={value}>{label}</option>)}
+          </select></label>
+          {notice && <p role="status" style={{ fontSize:12 }}>{notice}</p>}
+        </section>
+        <Suspense fallback={<p role="status">Loading marketplace screen…</p>}>
         <style>{`
           * { box-sizing:border-box; }
           ::-webkit-scrollbar { display:none; }
@@ -261,6 +295,10 @@ export default function PandaMarketplace() {
             onCategoryPress={(cat) => navigate("market-home", { category:cat })}
             onSearchSubmit={() => navigate("market-home")}
             onAIChat={() => navigate("ai-coach")}
+            onSeeAllLive={() => navigate("live")}
+            onSeeAllTrending={() => navigate("market-home")}
+            onSeeAllSellers={() => navigate("market-home")}
+            onNotifications={() => navigate("notifications")}
           />
         )}
 
@@ -366,7 +404,7 @@ export default function PandaMarketplace() {
           <TrustScoreSystem
             seller={{ name:user.sellerName, trustScore:user.trustScore }}
             onVerification={() => navigate("verify")}
-            onShare={() => {}}
+            onShare={() => setNotice("Sharing is not connected yet.")}
             onBack={goBack}
           />
         )}
@@ -388,6 +426,20 @@ export default function PandaMarketplace() {
           <SellerCommandCenter
             seller={{ id:user.sellerId, name:user.sellerName }}
             onAnalytics={() => navigate("ai-dashboard")}
+            onAddProduct={onOpenSeller}
+            onAllOrders={() => navigate("orders")}
+            onOrderPress={(id) => navigate("track", { orderId:id })}
+            onLiveStream={() => navigate("live-stream")}
+            onAIAssistant={() => navigate("ai-dashboard")}
+            onSettings={() => navigate("profile-edit")}
+            onPromotions={() => navigate("social")}
+            onCoupons={() => navigate("unavailable")}
+            onCapital={() => navigate("unavailable")}
+            onSavings={() => navigate("unavailable")}
+            onLoans={() => navigate("unavailable")}
+            onWithdraw={() => navigate("withdraw")}
+            onSendMoney={() => navigate("unavailable")}
+            onAddMoney={() => navigate("topup")}
             onBack={goBack}
           />
         )}
@@ -397,6 +449,8 @@ export default function PandaMarketplace() {
             seller={{ id:user.sellerId, name:user.sellerName, trustScore:user.trustScore }}
             onProductPress={(p) => navigate("product", { product:p })}
             onGoLive={() => navigate("live-stream")}
+            onCreatePost={() => navigate("social")}
+            onViewOrders={() => navigate("orders")}
             onBack={goBack}
           />
         )}
@@ -405,7 +459,7 @@ export default function PandaMarketplace() {
           <SellerOrderManagement
             seller={{ id:user.sellerId, name:user.sellerName }}
             onChatBuyer={(id) => navigate("chat", { chatId:id })}
-            onCallBuyer={() => {}}
+            onCallBuyer={() => setNotice("Audio calling is not connected yet.")}
             onTrackOrder={(id) => navigate("track", { orderId:id })}
             onViewAnalytics={() => navigate("ai-dashboard")}
             onWithdraw={() => navigate("withdraw")}
@@ -460,6 +514,7 @@ export default function PandaMarketplace() {
           />
         )}
 
+        </Suspense>
         {/* ── BOTTOM NAV ── */}
         <BottomNav activeTab={activeTab} setActiveTab={handleTabChange} msgCount={msgCount}/>
       </div>

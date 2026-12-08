@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-type Loader = () => Promise<{ default: ComponentType }>;
+type Loader = () => Promise<{ default: ComponentType<Record<string, unknown>> }>;
 
 const modules = import.meta.glob("../panda/*/*.jsx") as Record<string, Loader>;
 
