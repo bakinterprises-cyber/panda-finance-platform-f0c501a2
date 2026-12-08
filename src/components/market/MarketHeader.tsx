@@ -13,10 +13,10 @@ export function MarketHeader() {
     client.clear();
     await supabase.auth.signOut();
     await router.invalidate();
-    await navigate({ to: '/', replace: true });
+    await navigate({ to: '/', search: { q: '', ward: '', category: '' }, replace: true });
   }
   return <header className="market-header">
-    <Link to="/" className="market-wordmark">Panda<span>Market</span><small>Closer to your community.</small></Link>
+    <Link to="/" search={{ q: '', ward: '', category: '' }} className="market-wordmark">Panda<span>Market</span><small>Closer to your community.</small></Link>
     <nav aria-label="PandaMarket navigation" className="market-nav">
       <Link to="/" search={{ q: '', ward: '', category: '' }}>Discover</Link>
       <Link to="/seller">My stores</Link>

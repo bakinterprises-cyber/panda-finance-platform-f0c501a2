@@ -31,8 +31,8 @@ export function MarketCatalog() {
           <button className="market-primary" type="submit">Find nearby</button>
         </form>
         <div className="market-categories" aria-label="Listing categories">
-          <Link to="/" search={(previous) => ({ ...previous, category: '' })} className={!search.category ? 'selected' : ''}>All categories</Link>
-          {data.categories.map((category) => <Link key={category.id} to="/" search={(previous) => ({ ...previous, category: category.id })} className={search.category === category.id ? 'selected' : ''}>{category.label}</Link>)}
+          <Link from="/" to="/" search={(previous) => ({ ...previous, category: '' })} className={!search.category ? 'selected' : ''}>All categories</Link>
+          {data.categories.map((category) => <Link key={category.id} from="/" to="/" search={(previous) => ({ ...previous, category: category.id })} className={search.category === category.id ? 'selected' : ''}>{category.label}</Link>)}
         </div>
         {data.listings.length ? <div className="market-listings">{data.listings.map((listing) => <article className="market-listing" key={listing.id}>
           <div className="market-listing-icon"><Package size={30} /></div>
