@@ -85,6 +85,13 @@ const Icon = ({ name, size = 18, color = "currentColor" }) => {
     user:     <><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" {...s}/><circle cx="12" cy="7" r="4" {...s}/></>,
     x:        <><line x1="18" y1="6" x2="6" y2="18" stroke={color} strokeWidth="2"/><line x1="6" y1="6" x2="18" y2="18" stroke={color} strokeWidth="2"/></>,
     sparkle:  <><path d="M12 2L9.5 9.5 2 12l7.5 2.5L12 22l2.5-7.5L22 12l-7.5-2.5L12 2z" fill={color} stroke="none"/></>,
+    barChart: <><line x1="18" y1="20" x2="18" y2="10" {...s}/><line x1="12" y1="20" x2="12" y2="4" {...s}/><line x1="6" y1="20" x2="6" y2="14" {...s}/></>,
+    package:  <><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" {...s}/><polyline points="3.27 6.96 12 12.01 20.73 6.96" {...s}/><line x1="12" y1="22.08" x2="12" y2="12" {...s}/></>,
+    shield:   <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" {...s}/></>,
+    settings: <><circle cx="12" cy="12" r="3" {...s}/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2.83 2.83-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-4v-.17a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-2.83-2.83.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3v-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06L7.04 4.3l.06.06A1.65 1.65 0 0 0 8.92 4.7a1.65 1.65 0 0 0 1-1.51V3h4v.19a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.83 2.83-.06.06A1.65 1.65 0 0 0 19.4 9c.12.36.46.63.85.72H21v4h-.75A1.65 1.65 0 0 0 19.4 15z" {...s}/></>,
+    zap:      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill={color} stroke="none"/>,
+    award:    <><circle cx="12" cy="8" r="6" {...s}/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.11" {...s}/></>,
+    chevronRight: <polyline points="9 18 15 12 9 6" {...s}/>,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" style={{ flexShrink:0, display:"block" }}>{icons[name] || null}</svg>;
 };
@@ -100,7 +107,7 @@ function BottomNav({ activeTab, setActiveTab, msgCount = 0 }) {
     { id:"profile",  icon:"user",    label:"Profile"  },
   ];
   return (
-    <div style={{
+    <div className="panda-market-bottom-nav" style={{
       position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)",
       width:"100%", maxWidth:430, background:T.white,
       borderTop:`1px solid ${T.border}`,
@@ -182,10 +189,73 @@ const MOCK_NOTIFICATIONS = [
 ];
 
 // ============================================================
+// 👤 PROFILE & BUSINESS SWITCHER — uses the original assembly layout
+// ============================================================
+function ProfileScreen({ user, navigate }) {
+  const businesses = [
+    { label:"Cloud Duka Command Center", screen:"command",       icon:"barChart", color:T.navy   },
+    { label:"Restaurant Management",     screen:"rest-owner",    icon:"package",  color:T.red    },
+    { label:"Hotel Management",          screen:"hotel-owner",   icon:"home",     color:T.green  },
+    { label:"Wholesale Supplier Hub",    screen:"b2b-supplier",  icon:"wallet",   color:T.gold   },
+  ];
+  const tools = [
+    { label:"AI Seller Dashboard",       screen:"ai-dashboard",  icon:"sparkle",  color:T.purple },
+    { label:"Order Management",          screen:"orders",        icon:"package",  color:T.green  },
+    { label:"Business Verification",     screen:"verify",        icon:"shield",   color:T.navyMid},
+    { label:"Edit Store Profile",        screen:"profile-edit",  icon:"settings", color:T.gold   },
+    { label:"Go Live",                   screen:"live-stream",   icon:"zap",      color:T.red    },
+    { label:"Trust Score",               screen:"trust",         icon:"award",    color:T.gold   },
+  ];
+  const renderRow = (item, index, items) => (
+    <button key={item.screen} onClick={() => navigate(item.screen)}
+      style={{ display:"flex", alignItems:"center", gap:12, width:"100%", textAlign:"left",
+        padding:"14px 18px", background:T.white,
+        borderRadius:index===0?"18px 18px 0 0":index===items.length-1?"0 0 18px 18px":"0",
+        border:`1px solid ${T.border}`, marginTop:index===0?0:-1 }}>
+      <span style={{ width:38, height:38, borderRadius:11, flexShrink:0,
+        background:`${item.color}14`, display:"flex", alignItems:"center", justifyContent:"center" }}>
+        <Icon name={item.icon} size={17} color={item.color}/>
+      </span>
+      <span style={{ flex:1, fontSize:13, fontWeight:700, color:T.textMain }}>{item.label}</span>
+      <Icon name="chevronRight" size={14} color={T.textMute}/>
+    </button>
+  );
+  return (
+    <div style={{ background:T.bg, minHeight:"100vh", paddingBottom:110,
+      fontFamily:"'Inter','Plus Jakarta Sans','Segoe UI',sans-serif", maxWidth:430, margin:"0 auto" }}>
+      <div style={{ background:`linear-gradient(135deg,${T.navy},${T.navyMid})`, padding:"52px 20px 28px" }}>
+        <div style={{ display:"flex", gap:14, alignItems:"center" }}>
+          <div style={{ width:64, height:64, borderRadius:18, flexShrink:0,
+            background:`linear-gradient(135deg,${T.gold}44,${T.gold}88)`,
+            display:"flex", alignItems:"center", justifyContent:"center",
+            fontSize:24, fontWeight:900, color:T.white }}>{user.initials}</div>
+          <div>
+            <div style={{ fontSize:18, fontWeight:900, color:T.white }}>{user.name}</div>
+            <div style={{ fontSize:11, color:"rgba(255,255,255,0.65)", marginTop:3 }}>{user.phone}</div>
+            <div style={{ display:"inline-flex", alignItems:"center", gap:5,
+              background:"rgba(201,150,10,0.25)", borderRadius:8, padding:"2px 9px", marginTop:6 }}>
+              <Icon name="award" size={11} color={T.goldMid}/>
+              <span style={{ fontSize:10, fontWeight:800, color:T.goldMid }}>Gold Seller · {user.trustScore}/100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{ padding:"16px 20px 0" }}>
+        <div style={{ fontSize:11, fontWeight:800, color:T.textMute, textTransform:"uppercase",
+          letterSpacing:0.8, margin:"0 0 10px 4px" }}>Switch business space</div>
+        {businesses.map((item, index) => renderRow(item, index, businesses))}
+        <div style={{ fontSize:11, fontWeight:800, color:T.textMute, textTransform:"uppercase",
+          letterSpacing:0.8, margin:"22px 0 10px 4px" }}>Seller tools</div>
+        {tools.map((item, index) => renderRow(item, index, tools))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
 // 🧱 MAIN ASSEMBLY — PandaMarketplace
 // ============================================================
-export default function PandaMarketplace({ onOpenCatalog = () => {}, onOpenSeller = () => {} }) {
-  const [mode, setMode] = useState("buyer");
+export default function PandaMarketplace({ onOpenSeller = () => {} }) {
   const [notice, setNotice] = useState("");
   const [screen,        setScreen]        = useState({ to:"home", params:{} });
   const [screenHistory, setScreenHistory] = useState([{ to:"home", params:{} }]);
@@ -200,9 +270,9 @@ export default function PandaMarketplace({ onOpenCatalog = () => {}, onOpenSelle
   const [activeChatId,  setActiveChatId]  = useState(null);
 
   // 🧭 NAVIGATE — central navigation function, passed to every brick
-  const destinations = ["home", "market-home", "product", "seller", "live", "chat", "track", "restaurant", "hotel", "b2b", "social", "escrow", "trust", "wallet", "command", "ai-dashboard", "orders", "verify", "profile-edit", "live-stream", "rest-owner", "hotel-owner", "b2b-supplier"];
+  const destinations = ["home", "market-home", "product", "seller", "live", "chat", "track", "restaurant", "hotel", "b2b", "social", "escrow", "trust", "wallet", "profile", "command", "ai-dashboard", "orders", "verify", "profile-edit", "live-stream", "rest-owner", "hotel-owner", "b2b-supplier"];
   const navigate = (target, params = {}) => {
-    const aliases = { profile:"command", supplier:"b2b-supplier", "ai-coach":"ai-dashboard", search:"market-home" };
+    const aliases = { supplier:"b2b-supplier", "ai-coach":"ai-dashboard", search:"market-home" };
     const categoryViews = { restaurant:"restaurant", restaurants:"restaurant", food:"restaurant", hotel:"hotel", hotels:"hotel", b2b:"b2b", wholesale:"b2b" };
     const to = aliases[target] || (target === "market-home" && categoryViews[params.category]) || target;
     if (!destinations.includes(to)) {
@@ -219,10 +289,12 @@ export default function PandaMarketplace({ onOpenCatalog = () => {}, onOpenSelle
 
     const tabMap = {
       home:"home", "market-home":"discover", discover:"discover",
+      live:"discover", social:"discover", restaurant:"discover", hotel:"discover", b2b:"discover",
       chat:"messages", messages:"messages",
       wallet:"wallet", escrow:"wallet",
-      profile:"profile", "profile-edit":"profile",
-      command:"profile", "ai-dashboard":"profile",
+      profile:"profile", "profile-edit":"profile", verify:"profile", trust:"profile",
+      command:"profile", "ai-dashboard":"profile", orders:"profile",
+      "rest-owner":"profile", "hotel-owner":"profile", "b2b-supplier":"profile",
     };
     if (tabMap[to]) setActiveTab(tabMap[to]);
   };
@@ -253,31 +325,18 @@ export default function PandaMarketplace({ onOpenCatalog = () => {}, onOpenSelle
 
   return (
     <MarketplaceContext.Provider value={ctxValue}>
-      <div style={{ maxWidth:430, margin:"0 auto" }}>
-        <section aria-label="Marketplace connection controls" style={{ padding:12, background:T.white, color:T.navy, borderBottom:`1px solid ${T.border}` }}>
-          <strong>PandaMarket · Connected design preview</strong>
-          <p style={{ fontSize:12, margin:"6px 0" }}>Original screens use demonstration data. Payments, bookings, calls and forecasts are not live.</p>
-          <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
-            <button onClick={onOpenCatalog}>Published market</button>
-            <button onClick={onOpenSeller}>My real stores & listings</button>
-          </div>
-          <label style={{ display:"block", marginTop:8 }}>Operating mode <select aria-label="Operating mode" value={mode} onChange={e => {
-            setMode(e.target.value);
-            navigate({ buyer:"home", seller:"command", restaurant:"rest-owner", hotel:"hotel-owner", wholesale:"b2b-supplier" }[e.target.value]);
-          }}>
-            <option value="buyer">Buyer</option><option value="seller">Shop owner / Cloud Duka</option><option value="restaurant">Restaurant operator</option><option value="hotel">Hotel / lodge operator</option><option value="wholesale">Wholesale supplier</option>
-          </select></label>
-          <label style={{ display:"block", marginTop:8 }}>Explore marketplace <select aria-label="Explore marketplace" value={destinations.includes(to) ? to : "home"} onChange={e => navigate(e.target.value)}>
-            {[["home","Nearby discovery"],["market-home","Marketplace portal"],["live","Live commerce"],["product","Product details"],["seller","Seller storefront"],["profile-edit","Store profile editor"],["command","Seller command center & inventory"],["chat","Chat & negotiation"],["verify","Business verification"],["track","Delivery tracking"],["orders","Seller orders"],["restaurant","Restaurants & food"],["rest-owner","Restaurant kitchen"],["hotel","Hotels & lodges"],["hotel-owner","Hotel management"],["b2b","B2B procurement"],["b2b-supplier","Wholesale supplier console"],["ai-dashboard","AI seller intelligence"],["trust","Trust score"],["escrow","PandaBill escrow preview"],["social","Social commerce"],["wallet","Payment integration preview"],["live-stream","Seller broadcaster"]].map(([value,label]) => <option key={value} value={value}>{label}</option>)}
-          </select></label>
-          {notice && <p role="status" style={{ fontSize:12 }}>{notice}</p>}
-        </section>
-        <Suspense fallback={<p role="status">Loading marketplace screen…</p>}>
+      <div className="panda-market-shell" style={{ maxWidth:430, margin:"0 auto", minHeight:"100dvh", background:T.bg }}>
         <style>{`
           * { box-sizing:border-box; }
           ::-webkit-scrollbar { display:none; }
           button { font-family:inherit; cursor:pointer; border:none; }
+          @media (max-width:767px) {
+            .panda-market-shell,
+            .panda-market-shell > div,
+            .panda-market-bottom-nav { max-width:none !important; }
+          }
         `}</style>
+        <Suspense fallback={<p role="status">Loading marketplace screen…</p>}>
 
         {/* ══════════════════════════════════════════════════════
             🧭 SCREEN ROUTER — REAL BRICK RENDERING
@@ -286,6 +345,8 @@ export default function PandaMarketplace({ onOpenCatalog = () => {}, onOpenSelle
         ══════════════════════════════════════════════════════ */}
 
         {/* ── BUYER SCREENS ── */}
+        {to === "profile" && <ProfileScreen user={user} navigate={navigate}/>}
+
         {to === "home" && (
           <Homepage
             user={user}
@@ -446,7 +507,6 @@ export default function PandaMarketplace({ onOpenCatalog = () => {}, onOpenSelle
 
         {to === "ai-dashboard" && (
           <AISellerDashboard
-            seller={{ id:user.sellerId, name:user.sellerName, trustScore:user.trustScore }}
             onProductPress={(p) => navigate("product", { product:p })}
             onGoLive={() => navigate("live-stream")}
             onCreatePost={() => navigate("social")}
@@ -457,7 +517,6 @@ export default function PandaMarketplace({ onOpenCatalog = () => {}, onOpenSelle
 
         {to === "orders" && (
           <SellerOrderManagement
-            seller={{ id:user.sellerId, name:user.sellerName }}
             onChatBuyer={(id) => navigate("chat", { chatId:id })}
             onCallBuyer={() => setNotice("Audio calling is not connected yet.")}
             onTrackOrder={(id) => navigate("track", { orderId:id })}
@@ -476,7 +535,6 @@ export default function PandaMarketplace({ onOpenCatalog = () => {}, onOpenSelle
 
         {to === "profile-edit" && (
           <SellerProfileEditor
-            seller={{ id:user.sellerId, name:user.sellerName }}
             onPreview={() => navigate("seller", { sellerId:user.sellerId })}
             onBack={goBack}
           />
@@ -515,6 +573,12 @@ export default function PandaMarketplace({ onOpenCatalog = () => {}, onOpenSelle
         )}
 
         </Suspense>
+        {notice && (
+          <button role="status" onClick={() => setNotice("")} style={{ position:"fixed", bottom:96,
+            left:"50%", transform:"translateX(-50%)", width:"calc(100% - 32px)", maxWidth:398,
+            zIndex:300, padding:"12px 16px", borderRadius:14, background:T.navy, color:T.white,
+            boxShadow:T.shadowLg, fontSize:12, lineHeight:1.5, textAlign:"left" }}>{notice}</button>
+        )}
         {/* ── BOTTOM NAV ── */}
         <BottomNav activeTab={activeTab} setActiveTab={handleTabChange} msgCount={msgCount}/>
       </div>
