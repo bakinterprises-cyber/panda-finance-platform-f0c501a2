@@ -154,3 +154,33 @@
     color: var(--color-foreground);
   }
 }
+
+:root {
+  --panda-ink: oklch(0.25 0.09 263);
+  --panda-gold: oklch(0.68 0.13 85);
+  --panda-paper: oklch(1 0 0);
+  --panda-surface: oklch(0.975 0.012 268);
+  --panda-border: oklch(0.9 0.025 267);
+  --panda-muted: oklch(0.5 0.04 263);
+  --panda-error: oklch(0.5 0.16 25);
+}
+.panda-account-page { max-width:430px; margin:0 auto; min-height:100dvh; background:var(--panda-surface); color:var(--panda-ink); padding:28px 24px; font-family:Inter,'Segoe UI',sans-serif; }
+.panda-account-top { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12px; }
+.panda-account-top a { color:var(--panda-ink); text-decoration:none; font-weight:700; }
+.panda-account-top select { background:var(--panda-paper); color:var(--panda-ink); border:1px solid var(--panda-border); border-radius:10px; padding:8px; }
+.panda-account-intro { padding:36px 0 24px; }
+.panda-account-kicker { font-size:12px; font-weight:900; letter-spacing:3px; color:var(--panda-gold); }
+.panda-account-intro h1 { font-size:30px; line-height:1.15; font-weight:900; letter-spacing:-1px; margin:12px 0; }
+.panda-account-intro p,.panda-account-footer { color:var(--panda-muted); font-size:14px; line-height:1.6; }
+.panda-account-form { display:grid; gap:16px; padding:24px; background:var(--panda-paper); border:1px solid var(--panda-border); border-radius:22px; }
+.panda-account-form label { display:grid; gap:8px; font-size:12px; font-weight:700; }
+.panda-account-form input { width:100%; min-width:0; padding:13px 12px; border:1px solid var(--panda-border); border-radius:12px; background:var(--panda-surface); color:var(--panda-ink); font-size:16px; }
+.panda-account-form input:focus-visible,.panda-account-page button:focus-visible { outline:2px solid var(--panda-gold); outline-offset:3px; }
+.panda-account-primary { display:block; text-align:center; border:0; border-radius:13px; background:var(--panda-ink); color:var(--panda-paper); padding:15px; font-size:14px; font-weight:800; cursor:pointer; }
+.panda-account-primary:disabled { opacity:.6; cursor:wait; }
+.panda-account-link { border:0; background:transparent; color:var(--panda-ink); font-size:12px; font-weight:700; padding:5px; cursor:pointer; }
+.panda-account-note,.panda-account-notice { font-size:12px; line-height:1.6; color:var(--panda-muted); }
+.panda-account-notice { background:var(--panda-surface); padding:12px; border-radius:10px; }
+.panda-account-error { color:var(--panda-error); font-size:12px; }
+.panda-account-footer { text-align:center; margin-top:24px; font-size:12px; }
+@media (max-width:767px) { .panda-entry-screen,.panda-account-page { max-width:none !important; } }

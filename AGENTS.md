@@ -34,3 +34,7 @@ use the editor.
 - Scope catalog search reducers with from="/" to infer required filters; cross-route home links and navigation supply all catalog search fields so route validation remains type-safe.
 - Mount the original marketplace assembly client-only through the screen registry; lazy-load its bricks through that same registry to preserve browser boundaries and a single inventory.
 - Keep original demonstration screens visibly separate from Cloud-backed catalog/store actions; mounting a screen must never be represented as a live payment, booking, call, or forecast.
+
+- Keep shared Panda identity in owner-only Cloud profiles; contact phone collection is not SMS, NIDA or corporate verification. Economic participation does not assign privileged roles.
+- The root owns the sole auth-event subscriber and recovery handoff; private identity fetches require server auth and user-scoped query keys to prevent stale-account data.
+- Launch navigation exposes Orders & Escrow, never a stored-value wallet; original sample tools remain explicitly previews until their production stage.

@@ -61,7 +61,6 @@ const AISellerDashboard = brick("PandaMarketplace-Brick12-AISellerDashboard");
 const TrustScoreSystem = brick("PandaMarketplace-Brick13-TrustScoreSystem");
 const EscrowSystem = brick("PandaMarketplace-Brick14-EscrowSystem");
 const SocialCommerce = brick("PandaMarketplace-Brick15-SocialCommerce");
-const WalletIntegration = brick("PandaMarketplace-Brick16-WalletIntegration");
 const MarketplaceHome = brick("PandaMarketplace-Brick17-MarketplaceHome");
 
 // ─── Design Tokens ────────────────────────────────────────────
@@ -103,7 +102,7 @@ function BottomNav({ activeTab, setActiveTab, msgCount = 0 }) {
     { id:"discover", icon:"compass", label:"Discover" },
     { id:"create",   icon:"plus",    label:""         },
     { id:"messages", icon:"message", label:"Messages", badge:msgCount },
-    { id:"wallet",   icon:"wallet",  label:"Wallet"   },
+    { id:"order-hub", icon:"package", label:"Orders"   },
     { id:"profile",  icon:"user",    label:"Profile"  },
   ];
   return (
@@ -119,16 +118,17 @@ function BottomNav({ activeTab, setActiveTab, msgCount = 0 }) {
         const isCenter = item.id === "create";
         const isActive = item.id === activeTab;
         if (isCenter) return (
-          <div key={item.id} onClick={() => setActiveTab("create")} style={{
+          <button aria-label="Sell or manage listings" key={item.id} onClick={() => setActiveTab("create")} style={{
             width:52, height:52, borderRadius:"50%",
             background:`linear-gradient(135deg,${T.navy},${T.navyMid})`,
             display:"flex", alignItems:"center", justifyContent:"center",
             boxShadow:`0 6px 20px ${T.navy}55`, cursor:"pointer",
             marginTop:-20, border:`3px solid ${T.white}`,
-          }}><Icon name="plus" size={22} color="#fff"/></div>
+          }}><Icon name="plus" size={22} color="#fff"/></button>
         );
         return (
-          <div key={item.id} onClick={() => setActiveTab(item.id)} style={{
+          <button type="button" aria-label={item.label} key={item.id} onClick={() => setActiveTab(item.id)} style={{
+            background:T.white,
             display:"flex", flexDirection:"column", alignItems:"center",
             gap:3, cursor:"pointer", minWidth:44, padding:"4px 0",
             position:"relative",
@@ -146,7 +146,7 @@ function BottomNav({ activeTab, setActiveTab, msgCount = 0 }) {
                 <span style={{ fontSize:8, fontWeight:900, color:"#fff" }}>{item.badge}</span>
               </div>
             )}
-          </div>
+          </button>
         );
       })}
     </div>
@@ -166,19 +166,6 @@ export const useMarketplace = () => useContext(MarketplaceContext);
 // const { data: profile } = await supabase
 //   .from('panda_profiles').select('*,sellers(*)').eq('user_id', user.id).single();
 // ============================================================
-const MOCK_USER = {
-  id: "user-001", name: "BAK", initials: "B",
-  phone: "+255 712 345 678", isSeller: true,
-  sellerId: "SEL-001", sellerName: "Tech Master Store",
-  trustScore: 98, tier: "gold",
-};
-
-// ============================================================
-// 💰 WALLET SWAP POINT
-// 🔌 supabase.from('wallets').select('*').eq('user_id', user.id).single()
-// ============================================================
-const MOCK_WALLET = { balance: 842500, pandaPoints: 3420, escrowHeld: 1650000 };
-
 // ============================================================
 // 🔔 NOTIFICATIONS SWAP POINT
 // 🔌 supabase.channel('notifications')... (Realtime, see Brick 18 notes)
@@ -191,7 +178,7 @@ const MOCK_NOTIFICATIONS = [
 // ============================================================
 // 👤 PROFILE & BUSINESS SWITCHER — uses the original assembly layout
 // ============================================================
-function ProfileScreen({ user, navigate }) {
+function ProfileScreen({ user, navigate, signedIn, onSignIn, onSignOut, onOpenSeller, profileError, onRetryProfile }) {
   const businesses = [
     { label:"Cloud Duka Command Center", screen:"command",       icon:"barChart", color:T.navy   },
     { label:"Restaurant Management",     screen:"rest-owner",    icon:"package",  color:T.red    },
@@ -232,15 +219,15 @@ function ProfileScreen({ user, navigate }) {
           <div>
             <div style={{ fontSize:18, fontWeight:900, color:T.white }}>{user.name}</div>
             <div style={{ fontSize:11, color:"rgba(255,255,255,0.65)", marginTop:3 }}>{user.phone}</div>
-            <div style={{ display:"inline-flex", alignItems:"center", gap:5,
-              background:"rgba(201,150,10,0.25)", borderRadius:8, padding:"2px 9px", marginTop:6 }}>
-              <Icon name="award" size={11} color={T.goldMid}/>
-              <span style={{ fontSize:10, fontWeight:800, color:T.goldMid }}>Gold Seller · {user.trustScore}/100</span>
-            </div>
+            <div style={{ fontSize:11, color:T.goldMid, marginTop:8 }}>{signedIn ? (user.pandaId || "Loading your Panda ID…") : "Explore Panda. Sign in when you are ready."}</div>
           </div>
         </div>
       </div>
       <div style={{ padding:"16px 20px 0" }}>
+        {profileError && <div role="alert" style={{ color:T.red, paddingBottom:12 }}>{profileError}<button onClick={onRetryProfile} style={{ background:T.white, color:T.navy, padding:8 }}>Retry profile</button></div>}
+        <button onClick={signedIn ? onSignOut : onSignIn} style={{ width:"100%", padding:14, borderRadius:12, background:T.navy, color:T.white, fontWeight:800, marginBottom:12 }}>{signedIn ? "Sign out" : "Sign in / Create account"}</button>
+        <button onClick={onOpenSeller} style={{ width:"100%", padding:14, borderRadius:12, background:T.white, color:T.navy, fontWeight:800, marginBottom:16 }}>My stores & listings</button>
+        <p style={{ fontSize:11, color:T.textMute, lineHeight:1.6, marginBottom:16 }}>The screens below preview business tools with sample data. Orders, bookings, calls and forecasts are not live yet.</p>
         <div style={{ fontSize:11, fontWeight:800, color:T.textMute, textTransform:"uppercase",
           letterSpacing:0.8, margin:"0 0 10px 4px" }}>Switch business space</div>
         {businesses.map((item, index) => renderRow(item, index, businesses))}
@@ -255,13 +242,12 @@ function ProfileScreen({ user, navigate }) {
 // ============================================================
 // 🧱 MAIN ASSEMBLY — PandaMarketplace
 // ============================================================
-export default function PandaMarketplace({ onOpenSeller = () => {} }) {
+export default function PandaMarketplace({ onOpenSeller = () => {}, currentUser = { name:"Guest", initials:"P", phone:"", sellerName:"Your business" }, signedIn = false, onSignIn = () => {}, onSignOut = () => {}, profileError = "", onRetryProfile = () => {} }) {
   const [notice, setNotice] = useState("");
   const [screen,        setScreen]        = useState({ to:"home", params:{} });
   const [screenHistory, setScreenHistory] = useState([{ to:"home", params:{} }]);
   const [activeTab,     setActiveTab]     = useState("home");
-  const [user]                             = useState(MOCK_USER);
-  const [wallet,        setWallet]        = useState(MOCK_WALLET);
+  const user = currentUser;
   const [notifications, setNotifications] = useState(MOCK_NOTIFICATIONS);
   const [cart,          setCart]          = useState([]);
   const [activeProduct, setActiveProduct] = useState(null);
@@ -270,9 +256,9 @@ export default function PandaMarketplace({ onOpenSeller = () => {} }) {
   const [activeChatId,  setActiveChatId]  = useState(null);
 
   // 🧭 NAVIGATE — central navigation function, passed to every brick
-  const destinations = ["home", "market-home", "product", "seller", "live", "chat", "track", "restaurant", "hotel", "b2b", "social", "escrow", "trust", "wallet", "profile", "command", "ai-dashboard", "orders", "verify", "profile-edit", "live-stream", "rest-owner", "hotel-owner", "b2b-supplier"];
+  const destinations = ["home", "market-home", "product", "seller", "live", "chat", "track", "restaurant", "hotel", "b2b", "social", "escrow", "trust", "order-hub", "profile", "command", "ai-dashboard", "orders", "verify", "profile-edit", "live-stream", "rest-owner", "hotel-owner", "b2b-supplier"];
   const navigate = (target, params = {}) => {
-    const aliases = { supplier:"b2b-supplier", "ai-coach":"ai-dashboard", search:"market-home" };
+    const aliases = { wallet:"order-hub", supplier:"b2b-supplier", "ai-coach":"ai-dashboard", search:"market-home" };
     const categoryViews = { restaurant:"restaurant", restaurants:"restaurant", food:"restaurant", hotel:"hotel", hotels:"hotel", b2b:"b2b", wholesale:"b2b" };
     const to = aliases[target] || (target === "market-home" && categoryViews[params.category]) || target;
     if (!destinations.includes(to)) {
@@ -291,7 +277,7 @@ export default function PandaMarketplace({ onOpenSeller = () => {} }) {
       home:"home", "market-home":"discover", discover:"discover",
       live:"discover", social:"discover", restaurant:"discover", hotel:"discover", b2b:"discover",
       chat:"messages", messages:"messages",
-      wallet:"wallet", escrow:"wallet",
+      "order-hub":"order-hub", escrow:"order-hub",
       profile:"profile", "profile-edit":"profile", verify:"profile", trust:"profile",
       command:"profile", "ai-dashboard":"profile", orders:"profile",
       "rest-owner":"profile", "hotel-owner":"profile", "b2b-supplier":"profile",
@@ -308,18 +294,19 @@ export default function PandaMarketplace({ onOpenSeller = () => {} }) {
   };
 
   const handleTabChange = (tab) => {
+    if (tab === "create") { onOpenSeller(); return; }
     setActiveTab(tab);
     const tabScreens = {
       home:"home", discover:"market-home",
-      messages:"chat", wallet:"wallet",
-      profile:"profile", create:"live-stream",
+      messages:"chat", "order-hub":"order-hub",
+      profile:"profile",
     };
     if (tabScreens[tab]) navigate(tabScreens[tab]);
   };
 
   const msgCount = notifications.filter(n => n.type === "message" && !n.read).length;
 
-  const ctxValue = { user, wallet, setWallet, notifications, setNotifications, cart, setCart, navigate, goBack };
+  const ctxValue = { user, notifications, setNotifications, cart, setCart, navigate, goBack };
 
   const { to } = screen;
 
@@ -345,7 +332,7 @@ export default function PandaMarketplace({ onOpenSeller = () => {} }) {
         ══════════════════════════════════════════════════════ */}
 
         {/* ── BUYER SCREENS ── */}
-        {to === "profile" && <ProfileScreen user={user} navigate={navigate}/>}
+        {to === "profile" && <ProfileScreen user={user} navigate={navigate} signedIn={signedIn} onSignIn={onSignIn} onSignOut={onSignOut} onOpenSeller={onOpenSeller} profileError={profileError} onRetryProfile={onRetryProfile}/>}
 
         {to === "home" && (
           <Homepage
@@ -453,33 +440,30 @@ export default function PandaMarketplace({ onOpenSeller = () => {} }) {
         )}
 
         {to === "escrow" && (
-          <EscrowSystem
+          <><p role="status" style={{ padding:12, color:T.navy, background:T.white }}>Escrow demonstration only. No funds are held or released.</p><EscrowSystem
             currentUser={user}
             onChatParty={() => navigate("chat")}
             onTrackOrder={(id) => navigate("track", { orderId:id })}
             onBack={goBack}
-          />
+          /></>
         )}
 
         {to === "trust" && (
           <TrustScoreSystem
-            seller={{ name:user.sellerName, trustScore:user.trustScore }}
+
             onVerification={() => navigate("verify")}
             onShare={() => setNotice("Sharing is not connected yet.")}
             onBack={goBack}
           />
         )}
 
-        {to === "wallet" && (
-          <WalletIntegration
-            currentUser={user}
-            wallet={wallet}
-            onTopUp={() => navigate("topup")}
-            onFullWallet={() => navigate("wallet-full")}
-            onWithdraw={() => navigate("withdraw")}
-            onViewEscrow={() => navigate("escrow")}
-            onBack={goBack}
-          />
+        {to === "order-hub" && (
+          <div style={{ minHeight:"100dvh", padding:"52px 20px 120px", background:T.bg, color:T.navy }}>
+            <h1 style={{ fontSize:24, fontWeight:900 }}>Orders & Escrow</h1>
+            <p style={{ marginTop:18, fontSize:14, lineHeight:1.7 }}>Your purchases and protected trades will appear here when ordering is connected.</p>
+            <p style={{ marginTop:12, fontSize:12, color:T.textMute }}>PandaBill escrow will be connected in the final development stage. Payments are not active. Panda does not provide a wallet balance here.</p>
+            {!signedIn && <button onClick={onSignIn} style={{ marginTop:24, background:T.navy, color:T.white, padding:14, borderRadius:12 }}>Sign in / Create account</button>}
+          </div>
         )}
 
         {/* ── SELLER SCREENS ── */}

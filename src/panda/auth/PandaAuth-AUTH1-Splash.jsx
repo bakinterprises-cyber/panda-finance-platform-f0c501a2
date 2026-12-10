@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 
 // ============================================================
 // 🧱 AUTH-1 — SPLASH SCREEN
-// 🏗️  Part of: Panda Finance Auth (built last)
+// 🏗️  Part of: Panda Auth (built last)
 // 🔌  Backend swap points marked with: // 🔌 BACKEND
 // 🧭  Navigation hooks marked with:    // 🧭 NAVIGATE
 // 📦  Assembly: export SplashScreen from this file
@@ -31,6 +31,7 @@ const T = {
 // ============================================================
 export default function App({
   onReady      = () => {},
+  checkSession = async () => false,
   // 🔌 Replace with real hosted asset URLs or local imports at assembly time
   logoUrl      = null,   // Panda app icon (Image 2 you provided)
   brandLogoUrl = null,   // BAK compass mark (Image 1 you provided)
@@ -38,22 +39,15 @@ export default function App({
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setProgress(p => {
-        if (p >= 100) {
-          clearInterval(interval);
-          // 🔌 BACKEND — replace with real session check result
-          setTimeout(() => onReady("new"), 300);
-          return 100;
-        }
-        return p + 4;
-      });
-    }, 40);
-    return () => clearInterval(interval);
-  }, []);
+    let active = true;
+    void checkSession().then(hasUser => {
+      if (active) { setProgress(100); onReady(hasUser ? "returning" : "new"); }
+    }).catch(() => { if (active) onReady("new"); });
+    return () => { active = false; };
+  }, [checkSession, onReady]);
 
   return (
-    <div style={{
+    <div className="panda-entry-screen" style={{
       background:`linear-gradient(160deg,${T.navy} 0%,${T.navyMid} 60%,#0B1F4B 100%)`,
       minHeight:"100vh", maxWidth:430, margin:"0 auto",
       display:"flex", flexDirection:"column", alignItems:"center",
@@ -89,7 +83,7 @@ export default function App({
         }}>
           {logoUrl ? (
             // 🔌 Real Panda app icon (navy tile / panda head / gold arrow)
-            <img src={logoUrl} alt="Panda Finance"
+            <img src={logoUrl} alt="Panda"
               style={{ width:"100%", height:"100%", objectFit:"cover" }}/>
           ) : (
             // Fallback while asset isn't wired up yet
@@ -100,12 +94,12 @@ export default function App({
         <div style={{ fontSize:30, fontWeight:900, color:"#fff",
           letterSpacing:-0.8, marginBottom:8,
           animation:"fadeUp 0.5s ease 0.2s both" }}>
-          Panda Finance
+          Panda
         </div>
         <div style={{ fontSize:13, color:"rgba(255,255,255,0.6)",
           fontWeight:600, letterSpacing:0.4,
           animation:"fadeUp 0.5s ease 0.35s both" }}>
-          Tanzania's AI Financial Operating System
+          Your market. Your business. Your possibilities.
         </div>
       </div>
 
@@ -120,7 +114,7 @@ export default function App({
         </div>
         <div style={{ textAlign:"center", fontSize:11, color:"rgba(255,255,255,0.45)",
           fontWeight:600, animation:"pulse 1.8s infinite" }}>
-          Preparing your financial world...
+          Opening your Panda…
         </div>
       </div>
 

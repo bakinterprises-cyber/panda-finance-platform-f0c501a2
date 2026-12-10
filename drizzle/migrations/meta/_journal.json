@@ -8,6 +8,13 @@
       "when": 1796630345484,
       "tag": "0000_pandamarket_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796892791249,
+      "tag": "0001_panda_private_contact_identity",
+      "breakpoints": true
     }
   ]
 }
