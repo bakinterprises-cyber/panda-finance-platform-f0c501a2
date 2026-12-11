@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useContext, useState, useEffect, useRef } from "react";
+import { PandaEmbeddedScreenContext } from "@/lib/panda-screen-context";
 
 // ============================================================
 // 🧱 BRICK 2 — LIVE SHOPPING & SOCIAL FEED
@@ -104,6 +105,8 @@ function TrustBadge({ score, size = "sm" }) {
 
 // ─── Bottom Nav ────────────────────────────────────────────────────────────────
 function BottomNav({ active = "discover" }) {
+  const embedded = useContext(PandaEmbeddedScreenContext);
+  if (embedded) return null;
   const items = [
     { id: "home",     icon: "home",    label: "Home"     },
     { id: "discover", icon: "compass", label: "Discover" },

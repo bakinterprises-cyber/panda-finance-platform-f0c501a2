@@ -126,13 +126,22 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY") {
-        queryClient.setQueryData(["panda-recovery"], true);
+        if (!session?.user) return;
+        queryClient.setQueryData(["panda-recovery"], { userId: session.user.id });
         void router.navigate({ to: "/reset-password" });
         return;
       }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+        const privateQueries = { predicate: (query: { queryKey: readonly unknown[] }) =>
+          query.queryKey[0] === 'seller-workspace' || query.queryKey[0] === 'panda-identity' ||
+          query.queryKey[0] === 'panda-recovery' || query.queryKey[0] === 'panda-recovery-account' };
+        void queryClient.cancelQueries(privateQueries);
+        queryClient.removeQueries(privateQueries);
+        queryClient.setQueryData(['market-session'], session?.user ?? null);
+      }
       void router.invalidate();
       if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
     });

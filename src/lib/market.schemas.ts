@@ -30,4 +30,11 @@ export const listingSchema = z.object({
   stock_count: z.number().int().min(0).max(2_147_483_647),
 });
 export const publishSchema = z.object({ id: z.string().uuid(), kind: z.enum(['store', 'listing']), status: z.enum(['published', 'draft']) });
+export const inventoryUpdateSchema = z.object({
+  id: z.string().uuid(),
+  stock_count: z.number().int().min(0).max(2_147_483_647),
+  price_minor: z.number().int().min(0).max(1_000_000_000_000),
+  expected_stock_count: z.number().int().min(0).max(2_147_483_647),
+  expected_price_minor: z.number().int().min(0).max(1_000_000_000_000),
+});
 export const formatTzs = (minor: number) => new Intl.NumberFormat('en-TZ', { style: 'currency', currency: 'TZS', maximumFractionDigits: 2 }).format(minor / 100);

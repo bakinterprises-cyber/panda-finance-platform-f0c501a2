@@ -22,3 +22,6 @@ export function entryAfterSession(hasUser: boolean): 'market' | 'onboarding' {
 export function destinationAfterSignup(hasSession: boolean): 'market' | 'confirmation' {
   return hasSession ? 'market' : 'confirmation';
 }
+export function canRecoverPassword(recoveryUserId: string | undefined, currentUserId: string | undefined): boolean {
+  return !!recoveryUserId && recoveryUserId === currentUserId;
+}

@@ -1,3 +1,4 @@
+import { PandaEmbeddedScreenContext } from "@/lib/panda-screen-context";
 import { useState, createContext, useContext, lazy, Suspense } from "react";
 import { findScreen } from "@/lib/panda-screens";
 
@@ -102,7 +103,7 @@ function BottomNav({ activeTab, setActiveTab, msgCount = 0 }) {
     { id:"discover", icon:"compass", label:"Discover" },
     { id:"create",   icon:"plus",    label:""         },
     { id:"messages", icon:"message", label:"Messages", badge:msgCount },
-    { id:"order-hub", icon:"package", label:"Orders"   },
+    { id:"order-hub", icon:"package", label:"Orders & Escrow"   },
     { id:"profile",  icon:"user",    label:"Profile"  },
   ];
   return (
@@ -127,7 +128,7 @@ function BottomNav({ activeTab, setActiveTab, msgCount = 0 }) {
           }}><Icon name="plus" size={22} color="#fff"/></button>
         );
         return (
-          <button type="button" aria-label={item.label} key={item.id} onClick={() => setActiveTab(item.id)} style={{
+          <button type="button" aria-label={item.label} aria-current={isActive ? "page" : undefined} key={item.id} onClick={() => setActiveTab(item.id)} style={{
             background:T.white,
             display:"flex", flexDirection:"column", alignItems:"center",
             gap:3, cursor:"pointer", minWidth:44, padding:"4px 0",
@@ -323,6 +324,7 @@ export default function PandaMarketplace({ onOpenSeller = () => {}, currentUser 
             .panda-market-bottom-nav { max-width:none !important; }
           }
         `}</style>
+        <PandaEmbeddedScreenContext.Provider value={true}>
         <Suspense fallback={<p role="status">Loading marketplace screen…</p>}>
 
         {/* ══════════════════════════════════════════════════════
@@ -557,6 +559,7 @@ export default function PandaMarketplace({ onOpenSeller = () => {}, currentUser 
         )}
 
         </Suspense>
+        </PandaEmbeddedScreenContext.Provider>
         {notice && (
           <button role="status" onClick={() => setNotice("")} style={{ position:"fixed", bottom:96,
             left:"50%", transform:"translateX(-50%)", width:"calc(100% - 32px)", maxWidth:398,

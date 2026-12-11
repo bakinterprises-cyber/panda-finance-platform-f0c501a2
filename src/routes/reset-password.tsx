@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { canRecoverPassword } from '@/lib/panda-identity';
 import { supabase } from '@/integrations/supabase/client';
 import { MarketHeader } from '@/components/market/MarketHeader';
 
@@ -14,17 +15,18 @@ export const Route = createFileRoute('/reset-password')({
 });
 function ResetPasswordPage() {
   const client = useQueryClient();
-  const [ready, setReady] = useState(() => client.getQueryData(['panda-recovery']) === true);
+  const recovery = useQuery<{ userId: string } | null>({
+    queryKey: ['panda-recovery'], queryFn: async () => null, enabled: false,
+  });
+  const account = useQuery({ queryKey: ['panda-recovery-account', recovery.data?.userId],
+    queryFn: async () => (await supabase.auth.getUser()).data.user, enabled: !!recovery.data });
+  const ready = canRecoverPassword(recovery.data?.userId, account.data?.id);
   const [done, setDone] = useState(false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.hash.slice(1));
-    const fromLink = params.get('type') === 'recovery' || client.getQueryData(['panda-recovery']) === true;
-    if (fromLink) void supabase.auth.getUser().then(({ data }) => setReady(!!data.user));
-  }, [client]);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true);
+    if (!ready) { setMessage('Request a fresh recovery link to continue.'); setBusy(false); return; }
     const form = new FormData(event.currentTarget);
     const password = String(form.get('password'));
     if (password !== String(form.get('confirm'))) { setMessage('The passwords do not match.'); setBusy(false); return; }

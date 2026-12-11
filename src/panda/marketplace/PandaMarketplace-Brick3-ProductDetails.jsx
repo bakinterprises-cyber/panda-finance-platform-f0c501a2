@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { PandaEmbeddedScreenContext } from "@/lib/panda-screen-context";
 
 // ============================================================
 // 🧱 BRICK 3 — PRODUCT DETAILS (AI & TRUST)
@@ -187,6 +188,8 @@ function Stars({ rating, size = 13 }) {
 
 // ─── Bottom Nav ─────────────────────────────────────────────
 function BottomNav({ active = "home" }) {
+  const embedded = useContext(PandaEmbeddedScreenContext);
+  if (embedded) return null;
   const items = [
     { id:"home",     icon:"home",    label:"Home"     },
     { id:"discover", icon:"compass", label:"Discover" },

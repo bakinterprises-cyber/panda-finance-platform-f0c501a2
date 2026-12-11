@@ -38,3 +38,6 @@ use the editor.
 - Keep shared Panda identity in owner-only Cloud profiles; contact phone collection is not SMS, NIDA or corporate verification. Economic participation does not assign privileged roles.
 - The root owns the sole auth-event subscriber and recovery handoff; private identity fetches require server auth and user-scoped query keys to prevent stale-account data.
 - Launch navigation exposes Orders & Escrow, never a stored-value wallet; original sample tools remain explicitly previews until their production stage.
+- Use PandaEmbeddedScreenContext to suppress a brick's standalone navigation inside the assembly, so original screens share one navigation owner.
+- Scope seller loader and component query keys to the authenticated route's user ID; bind password recovery to the root's account-specific recovery event, not URL text.
+- Update listing stock and price through authenticated, owner-policy-protected server commands matching the prior values, so stale edits do not silently overwrite newer inventory.

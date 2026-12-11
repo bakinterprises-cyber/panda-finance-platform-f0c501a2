@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { PandaEmbeddedScreenContext } from "@/lib/panda-screen-context";
 
 // ============================================================
 // 🧱 BRICK 1 — HOMEPAGE (DISCOVER & AI)
@@ -182,6 +183,8 @@ const AI_SUGGESTIONS = [
 
 // ─── Bottom Nav ───────────────────────────────────────────────────────────────
 function BottomNav({ active = "home" }) {
+  const embedded = useContext(PandaEmbeddedScreenContext);
+  if (embedded) return null;
   const items = [
     { id:"home",     icon:"home",    label:"Home"     },
     { id:"discover", icon:"compass", label:"Discover" },

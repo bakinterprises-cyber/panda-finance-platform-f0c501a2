@@ -184,3 +184,33 @@
 .panda-account-error { color:var(--panda-error); font-size:12px; }
 .panda-account-footer { text-align:center; margin-top:24px; font-size:12px; }
 @media (max-width:767px) { .panda-entry-screen,.panda-account-page { max-width:none !important; } }
+
+/* Cloud-backed seller forms use the original Panda navy, white cards and rounded controls. */
+.market-page:has(.market-workspace) { max-width:430px; margin:0 auto; min-height:100dvh; background:var(--panda-surface); color:var(--panda-ink); font-family:Inter,'Segoe UI',sans-serif; }
+.market-page:has(.market-workspace) .market-header { display:grid; gap:18px; background:var(--panda-paper); border-bottom:1px solid var(--panda-border); padding:20px; }
+.market-wordmark { font-size:20px; font-weight:900; color:var(--panda-ink); text-decoration:none; }
+.market-wordmark span { color:var(--panda-gold); }
+.market-wordmark small { display:block; font-size:11px; font-weight:500; color:var(--panda-muted); margin-top:4px; }
+.market-page:has(.market-workspace) .market-nav { display:flex; flex-wrap:wrap; gap:16px; align-items:center; font-size:12px; font-weight:700; }
+.market-nav a,.market-nav button { color:var(--panda-ink); background:transparent; border:none; cursor:pointer; text-decoration:none; }
+.market-workspace { padding:28px 20px 60px; }
+.market-workspace h1 { font-size:26px; font-weight:900; margin:8px 0 12px; }
+.market-workspace h2 { font-size:18px; font-weight:900; }
+.market-workspace h3 { font-size:15px; font-weight:800; }
+.market-workspace p { font-size:12px; line-height:1.65; color:var(--panda-muted); overflow-wrap:anywhere; }
+.market-workspace .market-eyebrow { color:var(--panda-gold); font-size:10px; font-weight:800; letter-spacing:1.5px; }
+.market-workspace-grid { display:grid; gap:20px; margin-top:24px; }
+.market-workspace .market-form { display:grid; align-content:start; gap:16px; padding:20px; border-radius:20px; background:var(--panda-paper); border:1px solid var(--panda-border); }
+.market-workspace label { display:grid; gap:8px; font-size:12px; font-weight:700; }
+.market-workspace input,.market-workspace select,.market-workspace textarea { width:100%; min-width:0; padding:13px 12px; border:1px solid var(--panda-border); border-radius:12px; background:var(--panda-surface); color:var(--panda-ink); font-size:16px; }
+.market-workspace textarea { min-height:90px; resize:vertical; }
+.market-workspace .market-primary,.market-workspace .market-secondary { border:0; border-radius:12px; padding:13px; font-size:12px; font-weight:800; cursor:pointer; }
+.market-workspace .market-primary { background:var(--panda-ink); color:var(--panda-paper); }
+.market-workspace .market-secondary { background:var(--panda-surface); color:var(--panda-ink); border:1px solid var(--panda-border); }
+.market-workspace button:disabled { opacity:.55; cursor:wait; }
+.market-workspace .market-owned-item { display:grid; gap:12px; border-top:1px solid var(--panda-border); padding-top:16px; }
+.market-inventory-form { display:grid; gap:12px; }
+.market-workspace .market-notice { background:var(--panda-paper); border:1px solid var(--panda-border); padding:12px; border-radius:12px; margin-top:16px; }
+.market-workspace .market-error { color:var(--panda-error); }
+.market-workspace :is(input,select,textarea,button,a):focus-visible { outline:2px solid var(--panda-gold); outline-offset:3px; }
+@media (max-width:767px) { .market-page:has(.market-workspace) { max-width:none; } }

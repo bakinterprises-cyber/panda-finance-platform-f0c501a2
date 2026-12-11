@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { catalogSearchSchema, storeSchema, listingSchema, publishSchema } from './market.schemas';
+import { catalogSearchSchema, storeSchema, listingSchema, publishSchema, inventoryUpdateSchema } from './market.schemas';
 
 export const getCatalog = createServerFn({ method: 'GET' })
   .inputValidator((data) => catalogSearchSchema.parse(data))
@@ -54,5 +54,19 @@ export const setPublication = createServerFn({ method: 'POST' })
     const table = data.kind === 'store' ? 'stores' : 'listings';
     const result = await context.supabase.from(table).update({ status: data.status }).eq('id', data.id).select('id').single();
     if (result.error) throw new Error('This item could not be updated. Only its owner can publish it.');
+    return result.data;
+  });
+
+export const updateListingInventory = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => inventoryUpdateSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase.from('listings')
+      .update({ stock_count: data.stock_count, price_minor: data.price_minor })
+      .eq('id', data.id)
+      .eq('stock_count', data.expected_stock_count)
+      .eq('price_minor', data.expected_price_minor)
+      .select('id').single();
+    if (result.error) throw new Error('This listing changed or could not be updated. Refresh your listings and try again.');
     return result.data;
   });

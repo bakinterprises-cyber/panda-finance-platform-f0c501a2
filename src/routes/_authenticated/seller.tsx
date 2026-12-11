@@ -3,7 +3,7 @@ import { SellerWorkspace } from '@/components/market/SellerWorkspace';
 import { getSellerWorkspace } from '@/lib/market.functions';
 
 export const Route = createFileRoute('/_authenticated/seller')({
-  loader: ({ context }) => context.queryClient.ensureQueryData({ queryKey: ['seller-workspace'], queryFn: () => getSellerWorkspace() }),
+  loader: ({ context }) => context.queryClient.ensureQueryData({ queryKey: ['seller-workspace', context.sellerUserId], queryFn: () => getSellerWorkspace() }),
   component: SellerWorkspace,
   pendingComponent: () => <main className="market-page market-loading">Loading your stores…</main>,
   errorComponent: () => <main className="market-page market-loading"><h1>Your stores could not load</h1><p>Please refresh or sign in again.</p><Link to="/auth">Sign in</Link></main>,

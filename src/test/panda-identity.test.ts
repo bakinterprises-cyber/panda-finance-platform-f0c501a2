@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { destinationAfterSignup, entryAfterSession, normalizeTanzaniaPhone, pandaSignupSchema } from '@/lib/panda-identity';
+import { canRecoverPassword, destinationAfterSignup, entryAfterSession, normalizeTanzaniaPhone, pandaSignupSchema } from '@/lib/panda-identity';
 
 describe('Panda shared identity', () => {
   it('normalizes a local Tanzanian mobile contact without claiming verification', () => {
@@ -20,5 +20,10 @@ describe('Panda shared identity', () => {
   it('an unconfirmed signup must stay in the confirmation state', () => {
     expect(destinationAfterSignup(false)).toBe('confirmation');
     expect(destinationAfterSignup(true)).toBe('market');
+  });
+  it('requires a verified recovery handoff for the same account', () => {
+    expect(canRecoverPassword(undefined, 'account-a')).toBe(false);
+    expect(canRecoverPassword('account-a', 'account-b')).toBe(false);
+    expect(canRecoverPassword('account-a', 'account-a')).toBe(true);
   });
 });
