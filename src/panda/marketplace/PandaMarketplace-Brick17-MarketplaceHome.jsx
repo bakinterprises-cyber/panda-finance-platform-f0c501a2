@@ -1,3 +1,4 @@
+import { formatTzs } from "@/lib/market.schemas";
 import { useContext, useState } from "react";
 import { PandaEmbeddedScreenContext } from "@/lib/panda-screen-context";
 
@@ -220,6 +221,7 @@ const MOCK_AI_PICKS = [
 // ============================================================
 export default function App({
   // 👤 AUTH — replace with real user from supabase.auth.getUser()
+  catalogData, catalogSearch = { q:"", ward:"", category:"" }, onCatalogSearch = () => {},
   currentUser     = { id:"user-001", name:"BAK", initials:"B" },
   banners         = MOCK_BANNERS,
   categories      = ALL_CATEGORIES,
@@ -235,6 +237,9 @@ export default function App({
   onSearch        = () => {},   // → Search screen
   onNotifications = () => {},   // → Notifications screen
 }) {
+  const liveCatalog = !!catalogData;
+  const displayCategories = liveCatalog ? [{ id:"", label:"All categories" }, ...catalogData.categories].map(cat => ({ ...cat, icon:"tag", color:T.navy, bg:T.navyLight })) : categories;
+  const displayArrivals = liveCatalog ? catalogData.listings.map(item => ({ ...item, name:item.title, seller:item.stores.name, color:T.navy, icon:"tag" })) : newArrivals;
   const [activeBanner,  setActiveBanner]  = useState(0);
   const [wishlist,      setWishlist]      = useState({});
   const [timeLeft,      setTimeLeft]      = useState("02:14:35");
@@ -276,15 +281,15 @@ export default function App({
               letterSpacing:-0.3 }}>Panda Marketplace</div>
           </div>
           <div style={{ display:"flex", gap:8, alignItems:"center" }}>
-            {/* 💰 WALLET — mini balance widget */}
-            <div style={{ background:"rgba(255,255,255,0.12)",
+            {/* Future wallet preview is never mounted in live discovery. */}
+            {!liveCatalog && <div style={{ background:"rgba(255,255,255,0.12)",
               border:"1px solid rgba(255,255,255,0.2)",
               borderRadius:12, padding:"7px 12px",
               display:"flex", alignItems:"center", gap:6 }}>
               <Icon name="wallet" size={13} color={T.goldMid}/>
               <span style={{ fontSize:11, fontWeight:900,
                 color:T.goldMid, fontFamily:"monospace" }}>TSh 842K</span>
-            </div>
+            </div>}
             <button onClick={onNotifications} style={{
               width:40, height:40, borderRadius:12,
               background:"rgba(255,255,255,0.12)",
@@ -301,7 +306,14 @@ export default function App({
         </div>
 
         {/* Search bar */}
-        <div onClick={onSearch} style={{
+        {liveCatalog ? <form key={`${catalogSearch.q}-${catalogSearch.ward}`} onSubmit={event => {
+          event.preventDefault(); const form = new FormData(event.currentTarget);
+          onCatalogSearch({ q:String(form.get("q") || "").trim(), ward:String(form.get("ward") || "").trim() });
+        }} style={{ display:"grid", gap:8 }}>
+          <input aria-label="Find products" name="q" maxLength={100} defaultValue={catalogSearch.q} placeholder="Search products, food, suppliers…" style={{ width:"100%", padding:12, borderRadius:12, background:T.white, color:T.navy }} />
+          <input aria-label="Ward or neighborhood" name="ward" maxLength={100} defaultValue={catalogSearch.ward} placeholder="Ward, e.g. Mwenge (optional)" style={{ width:"100%", padding:12, borderRadius:12, background:T.white, color:T.navy }} />
+          <button style={{ padding:12, borderRadius:12, background:T.gold, color:T.white, fontWeight:800 }}>Find listings</button>
+        </form> : <div onClick={onSearch} style={{
           display:"flex", alignItems:"center", gap:10,
           background:"rgba(255,255,255,0.12)",
           border:"1px solid rgba(255,255,255,0.2)",
@@ -315,13 +327,13 @@ export default function App({
             <span style={{ fontSize:10, fontWeight:800,
               color:"rgba(255,255,255,0.8)" }}>AI Search</span>
           </div>
-        </div>
+        </div>}
       </div>
 
       <div style={{ padding:"16px 16px 0" }}>
 
         {/* ── HERO BANNERS ── */}
-        <div style={{ marginBottom:16 }}>
+        {!liveCatalog && (<div style={{ marginBottom:16 }}>
           <div style={{ borderRadius:22, overflow:"hidden",
             height:140, position:"relative",
             background:`linear-gradient(135deg,${banners[activeBanner].color},${banners[activeBanner].color}CC)`,
@@ -359,7 +371,7 @@ export default function App({
               }}/>
             ))}
           </div>
-        </div>
+        </div>)}
 
         {/* ── ALL CATEGORIES GRID ── */}
         <div style={{ marginBottom:16 }}>
@@ -369,8 +381,8 @@ export default function App({
               letterSpacing:-0.3 }}>Categories</span>
           </div>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:10 }}>
-            {categories.map(cat => (
-              <div key={cat.id} onClick={() => onCategoryPress(cat.id)}
+            {displayCategories.map(cat => (
+              <button type="button" aria-pressed={liveCatalog ? catalogSearch.category === cat.id : undefined} key={cat.id} onClick={() => onCategoryPress(cat.id)}
                 style={{ background:T.card, borderRadius:18,
                   padding:"14px 8px", textAlign:"center",
                   border:`1px solid ${T.border}`, boxShadow:T.shadow,
@@ -384,13 +396,13 @@ export default function App({
                 <div style={{ fontSize:9, fontWeight:800, color:T.textMid,
                   textTransform:"uppercase", letterSpacing:0.3,
                   lineHeight:1.3 }}>{cat.label}</div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
 
         {/* ── FLASH DEALS ── */}
-        <div style={{ marginBottom:16 }}>
+        {!liveCatalog && (<div style={{ marginBottom:16 }}>
           <div style={{ display:"flex", justifyContent:"space-between",
             alignItems:"center", marginBottom:12 }}>
             <div style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -449,10 +461,10 @@ export default function App({
               </div>
             ))}
           </div>
-        </div>
+        </div>)}
 
         {/* ── AI PICKS FOR YOU ── */}
-        <div style={{ marginBottom:16 }}>
+        {!liveCatalog && (<div style={{ marginBottom:16 }}>
           <div style={{ display:"flex", justifyContent:"space-between",
             alignItems:"center", marginBottom:12 }}>
             <div style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -492,7 +504,7 @@ export default function App({
               </div>
             ))}
           </div>
-        </div>
+        </div>)}
 
         {/* ── NEW ARRIVALS ── */}
         <div style={{ marginBottom:16 }}>
@@ -501,16 +513,16 @@ export default function App({
             <div style={{ display:"flex", alignItems:"center", gap:8 }}>
               <Icon name="fire" size={16} color={T.orange}/>
               <span style={{ fontSize:16, fontWeight:900, color:T.textMain,
-                letterSpacing:-0.3 }}>New Arrivals</span>
+                letterSpacing:-0.3 }}>{liveCatalog ? "Published listings" : "New Arrivals"}</span>
             </div>
             <span style={{ fontSize:12, fontWeight:700, color:T.navy,
-              cursor:"pointer" }}>See All</span>
+              cursor:"pointer" }}>{liveCatalog ? `${displayArrivals.length} results` : "See All"}</span>
           </div>
           <div style={{ display:"flex", gap:12, overflowX:"auto", paddingBottom:4 }}>
-            {newArrivals.map(item => (
-              <div key={item.id} onClick={() => onProductPress(item)}
+            {displayArrivals.map(item => (
+              <article aria-label={liveCatalog ? item.name : undefined} key={item.id} onClick={liveCatalog ? undefined : () => onProductPress(item)}
                 style={{ background:T.card, borderRadius:20, padding:"14px",
-                  flexShrink:0, width:155,
+                  flexShrink:0, width:liveCatalog ? 240 : 155,
                   border:`1px solid ${T.border}`, boxShadow:T.shadow,
                   cursor:"pointer" }}>
                 <div style={{ height:90, background:item.color+"14",
@@ -521,7 +533,7 @@ export default function App({
                   <div style={{ position:"absolute", top:8, left:8,
                     background:T.green, borderRadius:7, padding:"2px 7px" }}>
                     <span style={{ fontSize:9, fontWeight:900, color:"#fff" }}>
-                      NEW
+                      {liveCatalog ? "PUBLISHED" : "NEW"}
                     </span>
                   </div>
                 </div>
@@ -532,23 +544,32 @@ export default function App({
                 </div>
                 <div style={{ display:"flex", alignItems:"center", gap:4,
                   marginBottom:4 }}>
-                  <Icon name="star" size={10} color={T.gold}/>
+                  {!liveCatalog && <><Icon name="star" size={10} color={T.gold}/>
                   <span style={{ fontSize:10, fontWeight:700,
                     color:T.textMid }}>{item.rating}</span>
-                  <span style={{ fontSize:10, color:T.textMute }}>·</span>
+                  <span style={{ fontSize:10, color:T.textMute }}>·</span></>}
                   <span style={{ fontSize:10, color:T.textMute }}>
                     {item.seller}
                   </span>
                 </div>
                 <div style={{ fontSize:13, fontWeight:900, color:T.navy,
-                  fontFamily:"monospace" }}>{fmt(item.price)}</div>
-              </div>
+                  fontFamily:"monospace" }}>{liveCatalog ? `${formatTzs(item.price_minor)} / ${item.unit}` : fmt(item.price)}</div>
+                {liveCatalog && <div style={{ fontSize:11, lineHeight:1.6, color:T.textMid, marginTop:8 }}>
+                  <p>{item.stores.ward} · {item.stores.region}</p><p>{item.description}</p>
+                  <p>{item.stock_count === 0 ? "Out of stock" : `${item.stock_count} available`}</p>
+                  <p style={{ marginTop:8, color:T.textMute }}>Ordering and chat are not connected yet.</p>
+                </div>}
+              </article>
             ))}
           </div>
+          {liveCatalog && displayArrivals.length === 0 && <div style={{ padding:20, borderRadius:18, background:T.white, color:T.textMid, lineHeight:1.7 }}>
+            <h2 style={{ color:T.navy, fontSize:16 }}>No matching listings yet</h2>
+            <p>Try another ward or category. Sellers must publish both their store and listing to appear here.</p>
+          </div>}
         </div>
 
         {/* ── FEATURED STORES ── */}
-        <div style={{ marginBottom:16 }}>
+        {!liveCatalog && (<div style={{ marginBottom:16 }}>
           <div style={{ display:"flex", justifyContent:"space-between",
             alignItems:"center", marginBottom:12 }}>
             <div style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -597,7 +618,7 @@ export default function App({
               </div>
             ))}
           </div>
-        </div>
+        </div>)}
 
         {/* ── PANDA ESCROW TRUST BANNER ── */}
         <div style={{
@@ -617,10 +638,10 @@ export default function App({
             </div>
             <div style={{ flex:1 }}>
               <div style={{ fontSize:14, fontWeight:900, color:"#fff",
-                marginBottom:4 }}>Every Purchase Protected</div>
+                marginBottom:4 }}>{liveCatalog ? "PandaBill escrow comes last" : "Every Purchase Protected"}</div>
               <div style={{ fontSize:11, color:"rgba(255,255,255,0.65)",
                 lineHeight:1.6 }}>
-                Panda Escrow holds your payment safely until you confirm delivery. Shop with confidence.
+                {liveCatalog ? "Discovery is available now. Payments are not active; no funds are held. Escrow will follow approved payment-partner integration." : "Panda Escrow holds your payment safely until you confirm delivery. Shop with confidence."}
               </div>
             </div>
           </div>

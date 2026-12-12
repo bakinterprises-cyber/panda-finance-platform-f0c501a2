@@ -1,11 +1,14 @@
 import { lazy, Suspense, useCallback, useState } from 'react';
-import { ClientOnly, useNavigate } from '@tanstack/react-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ClientOnly, getRouteApi, useNavigate } from '@tanstack/react-router';
+import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { findScreen } from '@/lib/panda-screens';
 import { supabase } from '@/integrations/supabase/client';
 import { entryAfterSession } from '@/lib/panda-identity';
 import { getPandaIdentity } from '@/lib/panda-identity.functions';
+import { catalogQueryOptions } from '@/lib/market.queries';
+
+const marketRoute = getRouteApi('/');
 
 const loadScreen = (slug: string) => lazy(() => {
   const screen = findScreen(slug);
@@ -21,6 +24,9 @@ export function PandaApp() {
 }
 function PandaEntry() {
   const navigate = useNavigate();
+  const search = marketRoute.useSearch();
+  const marketNavigate = marketRoute.useNavigate();
+  const catalog = useSuspenseQuery(catalogQueryOptions(search));
   const client = useQueryClient();
   const fetchIdentity = useServerFn(getPandaIdentity);
   const [stage, setStage] = useState<'splash' | 'onboarding' | 'market'>('splash');
@@ -44,7 +50,8 @@ function PandaEntry() {
     onSkip={() => { void navigate({ to: '/auth', search: { language } }); }} />;
   const name = identity.data?.display_name || 'Panda member';
   const currentUser = user.data ? { id: user.data.id, name, initials: name.slice(0, 1).toUpperCase(), phone: identity.data?.contact_phone || '', pandaId: identity.data?.panda_id, isSeller: false, sellerName: name } : { id: null, name: 'Guest', initials: 'P', phone: '', isSeller: false, sellerName: 'Your business' };
-  return <><Marketplace currentUser={currentUser} signedIn={!!user.data} profileError={identity.isError ? 'Your profile could not load. Please try again.' : signOutError}
+  return <><Marketplace catalogData={catalog.data} catalogSearch={search}
+    onCatalogSearch={(next: { q?: string; ward?: string; category?: string }) => { void marketNavigate({ to: ".", search: previous => ({ ...previous, ...next }) }); }} currentUser={currentUser} signedIn={!!user.data} profileError={identity.isError ? 'Your profile could not load. Please try again.' : signOutError}
     onRetryProfile={() => { void identity.refetch(); }} onSignIn={() => { void navigate({ to: '/auth' }); }} onSignOut={() => { void signOut(); }}
     onOpenSeller={() => { void navigate({ to: '/seller' }); }} /></>;
 }

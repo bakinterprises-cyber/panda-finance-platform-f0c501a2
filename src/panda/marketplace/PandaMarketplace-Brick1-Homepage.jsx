@@ -290,7 +290,7 @@ export default function App({
           <div>
             <div style={{ fontSize: 13, color: T.textMute, fontWeight: 500 }}>Good evening</div>
             <div style={{ fontSize: 20, fontWeight: 900, color: T.navy, letterSpacing: -0.5 }}>
-              Hello BAK 👋
+              Hello {user.name} 👋
             </div>
             <div style={{ fontSize: 12, color: T.textMute, marginTop: 2 }}>
               What are you looking for today?
@@ -330,6 +330,8 @@ export default function App({
         }}>
           <Icon name="search" size={16} color={searchFocused ? T.navy : T.textMute}/>
           <input
+            aria-label="Search marketplace" maxLength={100}
+            onKeyDown={e => { if (e.key === "Enter") onSearchSubmit(search); }}
             value={search} onChange={e => setSearch(e.target.value)}
             onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
             placeholder="Ask Panda AI anything..."

@@ -243,7 +243,7 @@ function ProfileScreen({ user, navigate, signedIn, onSignIn, onSignOut, onOpenSe
 // ============================================================
 // 🧱 MAIN ASSEMBLY — PandaMarketplace
 // ============================================================
-export default function PandaMarketplace({ onOpenSeller = () => {}, currentUser = { name:"Guest", initials:"P", phone:"", sellerName:"Your business" }, signedIn = false, onSignIn = () => {}, onSignOut = () => {}, profileError = "", onRetryProfile = () => {} }) {
+export default function PandaMarketplace({ catalogData, catalogSearch, onCatalogSearch = () => {}, onOpenSeller = () => {}, currentUser = { name:"Guest", initials:"P", phone:"", sellerName:"Your business" }, signedIn = false, onSignIn = () => {}, onSignOut = () => {}, profileError = "", onRetryProfile = () => {} }) {
   const [notice, setNotice] = useState("");
   const [screen,        setScreen]        = useState({ to:"home", params:{} });
   const [screenHistory, setScreenHistory] = useState([{ to:"home", params:{} }]);
@@ -261,11 +261,12 @@ export default function PandaMarketplace({ onOpenSeller = () => {}, currentUser 
   const navigate = (target, params = {}) => {
     const aliases = { wallet:"order-hub", supplier:"b2b-supplier", "ai-coach":"ai-dashboard", search:"market-home" };
     const categoryViews = { restaurant:"restaurant", restaurants:"restaurant", food:"restaurant", hotel:"hotel", hotels:"hotel", b2b:"b2b", wholesale:"b2b" };
-    const to = aliases[target] || (target === "market-home" && categoryViews[params.category]) || target;
+    const to = target === "search" ? "market-home" : aliases[target] || (target === "market-home" && categoryViews[params.category]) || target;
     if (!destinations.includes(to)) {
       setNotice("This service is not connected yet. No payment, call, or financial action has occurred.");
       return;
     }
+    if (target === "search") onCatalogSearch({ q: params.q || "", category: "" });
     setNotice("");
     setScreenHistory(h => [...h, { to, params }]);
     setScreen({ to, params });
@@ -334,30 +335,32 @@ export default function PandaMarketplace({ onOpenSeller = () => {}, currentUser 
         ══════════════════════════════════════════════════════ */}
 
         {/* ── BUYER SCREENS ── */}
+        {!["home", "market-home", "profile", "order-hub"].includes(to) && <p style={{ padding:"10px 20px", background:T.white, color:T.textMute, fontSize:11 }}>Design preview · Sample data. Orders, payments, calls and forecasts are not active.</p>}
         {to === "profile" && <ProfileScreen user={user} navigate={navigate} signedIn={signedIn} onSignIn={onSignIn} onSignOut={onSignOut} onOpenSeller={onOpenSeller} profileError={profileError} onRetryProfile={onRetryProfile}/>}
 
         {to === "home" && (
-          <Homepage
+          <><p style={{ padding:"10px 20px", background:T.white, color:T.textMute, fontSize:11 }}>Design preview · Sample highlights below. Discover shows published seller listings.</p><Homepage
             user={user}
             onProductPress={(p) => navigate("product", { product:p })}
             onSellerPress={(id) => navigate("seller", { sellerId:id })}
             onLivePress={() => navigate("live")}
             onCategoryPress={(cat) => navigate("market-home", { category:cat })}
-            onSearchSubmit={() => navigate("market-home")}
+            onSearchSubmit={(q) => navigate("search", { q })}
             onAIChat={() => navigate("ai-coach")}
             onSeeAllLive={() => navigate("live")}
             onSeeAllTrending={() => navigate("market-home")}
             onSeeAllSellers={() => navigate("market-home")}
             onNotifications={() => navigate("notifications")}
-          />
+          /></>
         )}
 
         {to === "market-home" && (
           <MarketplaceHome
+            catalogData={catalogData} catalogSearch={catalogSearch} onCatalogSearch={onCatalogSearch}
             currentUser={user}
             onProductPress={(p) => navigate("product", { product:p })}
             onSellerPress={(id) => navigate("seller", { sellerId:id })}
-            onCategoryPress={(cat) => navigate("market-home", { category:cat })}
+            onCategoryPress={(cat) => onCatalogSearch({ category:cat })}
             onSearch={() => navigate("search")}
             onNotifications={() => navigate("notifications")}
           />
